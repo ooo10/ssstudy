@@ -1,0 +1,22 @@
+# Render.com 部署配置
+# 用于部署后端Node.js服务
+
+# 运行时
+runtime: node
+
+# 构建命令
+buildCommand: cd backend && npm ci --only=production
+
+# 启动命令
+startCommand: cd backend && npm start
+
+# 环境变量（在Render控制台设置）
+# JWT_SECRET=your-secret-key
+# JWT_EXPIRES_IN=24h
+# NODE_ENV=production
+
+# 健康检查
+healthCheckPath: /
+
+# 实例类型
+instanceType: free  # 或 starter, pro

@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiniLearning - 个人学习平台</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --bg: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: #334155;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        a { color: var(--primary-light); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+
+        /* Nav */
+        nav {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text);
+            cursor: pointer;
+        }
+        .logo svg { width: 28px; height: 28px; color: var(--primary-light); }
+        .nav-links { display: flex; gap: 0.5rem; }
+        .nav-links a {
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-weight: 500;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .nav-links a:hover { color: var(--text); background: var(--bg-hover); text-decoration: none; }
+        .nav-links a.active { color: var(--primary-light); background: rgba(99,102,241,0.15); }
+        .nav-right { display: flex; align-items: center; gap: 0.75rem; }
+        .user-avatar {
+            width: 36px; height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 600; font-size: 0.875rem;
+            cursor: pointer;
+        }
+        .user-name { font-weight: 500; font-size: 0.875rem; }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn svg { width: 16px; height: 16px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-outline { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary-light); }
+        .btn-ghost { background: transparent; color: var(--text-secondary); }
+        .btn-ghost:hover { color: var(--text); background: var(--bg-hover); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .btn-sm { padding: 0.375rem 0.75rem; font-size: 0.8125rem; }
+        .btn-lg { padding: 0.75rem 1.5rem; font-size: 1rem; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #16a34a; }
+
+        /* Auth buttons in nav */
+        .auth-btns { display: flex; gap: 0.5rem; }
+
+        /* Hero */
+        .hero {
+            padding: 4rem 1rem;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(99,102,241,0.1) 0%, rgba(139,92,246,0.1) 100%);
+        }
+        .hero h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem; }
+        .hero p { color: var(--text-secondary); font-size: 1.125rem; max-width: 600px; margin: 0 auto 2rem; }
+
+        /* Search & Filter */
+        .filter-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .search-box input:focus { border-color: var(--primary); }
+        .search-box svg {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px; height: 18px;
+            color: var(--text-muted);
+        }
+        .category-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .cat-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 0.8125rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .cat-btn:hover { border-color: var(--primary); color: var(--primary-light); }
+        .cat-btn.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Course Grid */
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .section-title svg { width: 24px; height: 24px; color: var(--primary-light); }
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+        .course-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .course-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+        .card-img {
+            position: relative;
+            height: 160px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        }
+        .card-img img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+        .course-card:hover .card-img img { transform: scale(1.05); }
+        .card-img .badge {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: white;
+        }
+        .card-img .fav-btn {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            width: 32px; height: 32px;
+            border-radius: 50%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            border: none;
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .fav-btn:hover { background: rgba(0,0,0,0.7); transform: scale(1.1); }
+        .fav-btn.favorited { background: var(--primary); }
+        .fav-btn svg { width: 16px; height: 16px; }
+        .card-body { padding: 1rem; }
+        .card-cat {
+            font-size: 0.75rem;
+            color: var(--primary-light);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        .card-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .card-instructor { font-size: 0.8125rem; color: var(--text-secondary); margin-bottom: 0.75rem; }
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8125rem;
+            color: var(--text-muted);
+        }
+        .card-rating { color: var(--warning); display: flex; align-items: center; gap: 0.25rem; }
+        .card-rating svg { width: 14px; height: 14px; fill: var(--warning); }
+        .card-reviews {
+            margin-top: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-secondary);
+            font-size: 0.8125rem;
+        }
+        .card-reviews svg { width: 14px; height: 14px; }
+
+        /* Page sections */
+        .page-section { display: none; padding: 2rem 0; }
+        .page-section.active { display: block; }
+
+        /* Profile */
+        .profile-header {
+            background: linear-gradient(135deg, rgba(99,102,241,0.15), rgba(139,92,246,0.15));
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .profile-avatar {
+            width: 80px; height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2rem; font-weight: 700;
+            margin: 0 auto 1rem;
+            cursor: pointer;
+            position: relative;
+        }
+        .profile-avatar:hover::after {
+            content: '更换';
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem;
+        }
+        .profile-name { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.25rem; }
+        .profile-email { color: var(--text-secondary); font-size: 0.875rem; }
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 1.5rem;
+        }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--primary-light); }
+        .stat-label { font-size: 0.8125rem; color: var(--text-muted); }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+        .tab-btn:hover { color: var(--text); }
+        .tab-btn.active { color: var(--primary-light); background: rgba(99,102,241,0.1); }
+
+        /* Progress cards */
+        .progress-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+        }
+        .progress-card:hover { border-color: var(--primary); }
+        .progress-img {
+            width: 100px; height: 70px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        }
+        .progress-img img { width: 100%; height: 100%; object-fit: cover; }
+        .progress-info { flex: 1; }
+        .progress-info h4 { font-size: 0.9375rem; margin-bottom: 0.5rem; }
+        .progress-bar-bg {
+            height: 6px;
+            background: var(--bg-hover);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.25rem;
+        }
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            border-radius: 3px;
+            transition: width 0.5s;
+        }
+        .progress-text { font-size: 0.75rem; color: var(--text-muted); }
+
+        /* Favorite cards */
+        .fav-card {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .fav-card:hover { border-color: var(--primary); }
+        .fav-card-img {
+            width: 80px; height: 56px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            flex-shrink: 0;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        }
+        .fav-card-img img { width: 100%; height: 100%; object-fit: cover; }
+        .fav-card-info { flex: 1; }
+        .fav-card-info h4 { font-size: 0.9375rem; margin-bottom: 0.25rem; }
+        .fav-card-info p { font-size: 0.8125rem; color: var(--text-secondary); }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+        .empty-state svg { width: 48px; height: 48px; margin-bottom: 1rem; opacity: 0.5; }
+        .empty-state p { margin-bottom: 1rem; }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        .modal-header h2 { font-size: 1.25rem; }
+        .modal-close {
+            width: 32px; height: 32px;
+            border: none;
+            background: var(--bg-hover);
+            border-radius: 50%;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .modal-close:hover { background: var(--danger); color: white; }
+        .modal-body { padding: 1.5rem; }
+
+        /* Auth Modal */
+        .auth-modal {
+            max-width: 420px;
+        }
+        .auth-modal h2 { text-align: center; margin-bottom: 1.5rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.375rem;
+            color: var(--text-secondary);
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: var(--primary); }
+        .form-error { color: var(--danger); font-size: 0.75rem; margin-top: 0.25rem; }
+        .auth-switch { text-align: center; margin-top: 1rem; font-size: 0.875rem; color: var(--text-secondary); }
+        .auth-switch a { color: var(--primary-light); cursor: pointer; }
+
+        /* Course Detail */
+        .detail-video {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #1e1b4b, #312e81);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+        .detail-video svg { width: 64px; height: 64px; color: rgba(255,255,255,0.5); }
+        .play-btn {
+            position: absolute;
+            width: 64px; height: 64px;
+            border-radius: 50%;
+            background: rgba(99,102,241,0.9);
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .play-btn:hover { transform: scale(1.1); }
+        .play-btn svg { width: 28px; height: 28px; color: white; margin-left: 4px; }
+        .detail-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem; }
+        .detail-meta { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; color: var(--text-secondary); font-size: 0.875rem; }
+        .detail-meta span { display: flex; align-items: center; gap: 0.25rem; }
+        .detail-meta svg { width: 16px; height: 16px; }
+        .detail-desc { color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.8; }
+        .detail-highlights { margin-bottom: 1.5rem; }
+        .detail-highlights h3 { font-size: 1.125rem; margin-bottom: 0.75rem; }
+        .detail-highlights ul { list-style: none; }
+        .detail-highlights li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: var(--text-secondary);
+        }
+        .detail-highlights li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 8px; height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            transform: translateY(-50%);
+        }
+        .detail-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        .detail-price { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+        .detail-price .now { font-size: 1.5rem; font-weight: 700; color: var(--primary-light); }
+        .detail-price .old { color: var(--text-muted); text-decoration: line-through; }
+
+        /* Chapters */
+        .chapter-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: var(--bg);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.5rem;
+        }
+        .chapter-left { display: flex; align-items: center; gap: 0.75rem; }
+        .chapter-num {
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .chapter-title { font-size: 0.875rem; }
+        .chapter-duration { font-size: 0.8125rem; color: var(--text-muted); }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.8125rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 0.75rem 1.25rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text);
+            font-size: 0.875rem;
+            z-index: 300;
+            transform: translateX(120%);
+            transition: transform 0.3s;
+            box-shadow: var(--shadow);
+        }
+        .toast.show { transform: translateX(0); }
+        .toast.success { border-color: var(--success); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 1.75rem; }
+            .courses-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+            .profile-stats { gap: 1.5rem; }
+            .nav-links { display: none; }
+        }
+        @media (min-width: 769px) {
+            .mobile-menu-btn { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Nav -->
+    <nav>
+        <div class="container nav-inner">
+            <div class="logo" onclick="showPage('courses')">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+                MiniLearning
+            </div>
+            <div class="nav-links">
+                <a class="active" onclick="showPage('courses')">课程</a>
+                <a onclick="showPage('profile')">个人中心</a>
+            </div>
+            <div class="nav-right" id="nav-right">
+                <div class="auth-btns" id="auth-btns">
+                    <button class="btn btn-outline btn-sm" onclick="openAuth('login')">登录</button>
+                    <button class="btn btn-primary btn-sm" onclick="openAuth('register')">注册</button>
+                </div>
+                <div id="user-area" style="display:none;align-items:center;gap:0.75rem;">
+                    <div class="user-avatar" id="nav-avatar" onclick="showPage('profile')">U</div>
+                    <span class="user-name" id="nav-name">用户</span>
+                    <button class="btn btn-ghost btn-sm" onclick="logout()">退出</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Courses Page -->
+    <div class="page-section active" id="page-courses">
+        <div class="hero">
+            <div class="container">
+                <h1>开启你的学习之旅</h1>
+                <p>精选优质课程，助你掌握前沿技术，提升职场竞争力</p>
+            </div>
+        </div>
+        <div class="container">
+            <div class="filter-bar">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input type="text" id="search-input" placeholder="搜索课程..." oninput="renderCourses()">
+                </div>
+                <div class="category-filters" id="cat-filters"></div>
+            </div>
+            <div class="courses-grid" id="courses-grid"></div>
+        </div>
+    </div>
+
+    <!-- Profile Page -->
+    <div class="page-section" id="page-profile">
+        <div class="container">
+            <div class="profile-header">
+                <div class="profile-avatar" id="profile-avatar" onclick="changeAvatar()">U</div>
+                <div class="profile-name" id="profile-name">未登录</div>
+                <div class="profile-email" id="profile-email">请先登录</div>
+                <div class="profile-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-learning">0</div>
+                        <div class="stat-label">在学课程</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-favorites">0</div>
+                        <div class="stat-label">收藏课程</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="stat-hours">0</div>
+                        <div class="stat-label">学习时长</div>
+                    </div>
+                </div>
+            </div>
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('progress')">学习进度</button>
+                <button class="tab-btn" onclick="switchTab('favorites')">我的收藏</button>
+            </div>
+            <div id="profile-content"></div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="auth-overlay" onclick="if(event.target===this)closeAuth()">
+        <div class="modal auth-modal">
+            <div class="modal-header">
+                <h2 id="auth-title">登录</h2>
+                <button class="modal-close" onclick="closeAuth()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="auth-form" onsubmit="handleAuth(event)">
+                    <div class="form-group" id="name-group" style="display:none">
+                        <label>姓名</label>
+                        <input type="text" id="auth-name" placeholder="请输入姓名">
+                    </div>
+                    <div class="form-group">
+                        <label>邮箱</label>
+                        <input type="email" id="auth-email" placeholder="请输入邮箱" required>
+                    </div>
+                    <div class="form-group">
+                        <label>密码</label>
+                        <input type="password" id="auth-password" placeholder="请输入密码（至少6位）" required>
+                    </div>
+                    <div class="form-error" id="auth-error" style="display:none"></div>
+                    <button type="submit" class="btn btn-primary btn-lg" style="width:100%" id="auth-submit-btn">登录</button>
+                </form>
+                <div class="auth-switch">
+                    <span id="auth-switch-text">还没有账号？</span>
+                    <a id="auth-switch-link" onclick="toggleAuthMode()">立即注册</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Detail Modal -->
+    <div class="modal-overlay" id="detail-overlay" onclick="if(event.target===this)closeDetail()">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>课程详情</h2>
+                <button class="modal-close" onclick="closeDetail()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </div>
+            <div class="modal-body" id="detail-body"></div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <footer>
+        <div class="container">&copy; 2026 MiniLearning - 个人学习平台</div>
+    </footer>
+
+    <script>
+        let currentUser = null;
+        let userFavorites = [];
+        let userLearning = [];
+        let authMode = 'login';
+
+        const courses = [
+            {
+                id: 1, title: 'Web开发从入门到精通', instructor: '李明', title2: '资深前端工程师',
+                category: '前端开发', duration: '24小时', lessons: '128节', students: '1,234',
+                rating: 4.9, price: 199, originalPrice: 399,
+                desc: '从零开始系统学习Web开发核心技术，HTML5、CSS3、JavaScript全覆盖，配合10+实战项目。',
+                highlights: ['零基础入门循序渐进', '10+实战项目边学边练', '配套源码和学习资料', '专属学习社群答疑'],
+                image: 'https://picsum.photos/seed/webdev/800/450',
+                chapters: [
+                    { title: 'HTML5基础', duration: '4小时' },
+                    { title: 'CSS3进阶', duration: '6小时' },
+                    { title: 'JavaScript核心', duration: '8小时' },
+                    { title: '实战项目', duration: '6小时' }
+                ]
+            },
+            {
+                id: 2, title: 'Python数据分析实战', instructor: '王芳', title2: '数据科学家',
+                category: '数据科学', duration: '32小时', lessons: '160节', students: '2,567',
+                rating: 4.8, price: 299, originalPrice: 599,
+                desc: '掌握Python数据分析全流程，从Pandas到可视化，用真实数据集驱动学习。',
+                highlights: ['Python基础到进阶', 'Pandas数据处理', 'Matplotlib可视化', '真实项目实战'],
+                image: 'https://picsum.photos/seed/python1/800/450',
+                chapters: [
+                    { title: 'Python基础', duration: '6小时' },
+                    { title: 'Pandas数据处理', duration: '8小时' },
+                    { title: '数据可视化', duration: '8小时' },
+                    { title: '实战项目', duration: '10小时' }
+                ]
+            },
+            {
+                id: 3, title: 'Vue3全家桶开发指南', instructor: '张华', title2: '前端架构师',
+                category: '前端开发', duration: '28小时', lessons: '140节', students: '1,890',
+                rating: 4.8, price: 249, originalPrice: 499,
+                desc: '深入学习Vue3生态，Composition API、Pinia、Vue Router全覆盖。',
+                highlights: ['Composition API详解', 'Pinia状态管理', 'Vue Router路由', '企业级项目实战'],
+                image: 'https://picsum.photos/seed/vue3/800/450',
+                chapters: [
+                    { title: 'Vue3基础', duration: '6小时' },
+                    { title: 'Composition API', duration: '8小时' },
+                    { title: 'Pinia & Router', duration: '6小时' },
+                    { title: '项目实战', duration: '8小时' }
+                ]
+            },
+            {
+                id: 4, title: 'Node.js后端开发', instructor: '陈刚', title2: '后端架构师',
+                category: '后端开发', duration: '36小时', lessons: '180节', students: '1,456',
+                rating: 4.7, price: 349, originalPrice: 699,
+                desc: '系统学习Node.js后端开发，Express、数据库、API设计一网打尽。',
+                highlights: ['Node.js核心机制', 'Express框架', 'MongoDB & MySQL', 'RESTful API设计'],
+                image: 'https://picsum.photos/seed/nodejs/800/450',
+                chapters: [
+                    { title: 'Node.js基础', duration: '8小时' },
+                    { title: 'Express框架', duration: '8小时' },
+                    { title: '数据库操作', duration: '10小时' },
+                    { title: 'API设计与部署', duration: '10小时' }
+                ]
+            },
+            {
+                id: 5, title: 'UI/UX设计实战', instructor: '赵丽', title2: '资深设计师',
+                category: '设计', duration: '20小时', lessons: '100节', students: '3,210',
+                rating: 4.9, price: 179, originalPrice: 359,
+                desc: '从设计理论到Figma实操，打造令人惊艳的用户界面。',
+                highlights: ['设计基础理论', '色彩与排版', 'Figma工具精通', '作品集制作'],
+                image: 'https://picsum.photos/seed/uidesign/800/450',
+                chapters: [
+                    { title: '设计基础', duration: '4小时' },
+                    { title: '色彩与排版', duration: '4小时' },
+                    { title: 'Figma实操', duration: '6小时' },
+                    { title: '作品集制作', duration: '6小时' }
+                ]
+            },
+            {
+                id: 6, title: '人工智能与机器学习', instructor: '刘博士', title2: 'AI研究员',
+                category: '人工智能', duration: '40小时', lessons: '200节', students: '1,890',
+                rating: 4.7, price: 499, originalPrice: 999,
+                desc: '系统学习AI基础理论和机器学习算法，动手实践经典算法实现。',
+                highlights: ['数学基础回顾', '经典算法实现', '深度学习入门', 'TensorFlow实战'],
+                image: 'https://picsum.photos/seed/aiml/800/450',
+                chapters: [
+                    { title: '数学基础', duration: '8小时' },
+                    { title: '机器学习概述', duration: '6小时' },
+                    { title: '监督学习', duration: '10小时' },
+                    { title: '深度学习入门', duration: '16小时' }
+                ]
+            },
+            {
+                id: 7, title: 'React Native移动开发', instructor: '孙磊', title2: '移动开发专家',
+                category: '移动开发', duration: '30小时', lessons: '144节', students: '987',
+                rating: 4.6, price: 279, originalPrice: 559,
+                desc: '一套代码构建iOS和Android应用，掌握跨平台移动开发核心技能。',
+                highlights: ['跨平台开发', '原生组件集成', '性能优化', '应用发布'],
+                image: 'https://picsum.photos/seed/reactnative/800/450',
+                chapters: [
+                    { title: 'React Native基础', duration: '6小时' },
+                    { title: '组件开发', duration: '8小时' },
+                    { title: '导航与路由', duration: '8小时' },
+                    { title: '项目发布', duration: '8小时' }
+                ]
+            },
+            {
+                id: 8, title: 'Go语言高性能编程', instructor: '周伟', title2: '后端架构师',
+                category: '后端开发', duration: '26小时', lessons: '130节', students: '756',
+                rating: 4.5, price: 329, originalPrice: 659,
+                desc: '掌握Go语言并发编程和微服务开发，构建高性能后端系统。',
+                highlights: ['Go语言基础', '并发编程', '微服务架构', '性能调优'],
+                image: 'https://picsum.photos/seed/golang/800/450',
+                chapters: [
+                    { title: 'Go语言基础', duration: '6小时' },
+                    { title: '并发编程', duration: '8小时' },
+                    { title: '微服务开发', duration: '6小时' },
+                    { title: '性能调优', duration: '6小时' }
+                ]
+            }
+        ];
+
+        const categories = ['全部', ...new Set(courses.map(c => c.category))];
+        let currentCategory = '全部';
+
+        function init() {
+            loadUserData();
+            renderCategories();
+            renderCourses();
+            updateUI();
+        }
+
+        function loadUserData() {
+            const saved = localStorage.getItem('ml_user');
+            if (saved) currentUser = JSON.parse(saved);
+            const fav = localStorage.getItem('ml_favorites');
+            if (fav) userFavorites = JSON.parse(fav);
+            const learn = localStorage.getItem('ml_learning');
+            if (learn) userLearning = JSON.parse(learn);
+        }
+
+        function saveUserData() {
+            if (currentUser) localStorage.setItem('ml_user', JSON.stringify(currentUser));
+            localStorage.setItem('ml_favorites', JSON.stringify(userFavorites));
+            localStorage.setItem('ml_learning', JSON.stringify(userLearning));
+        }
+
+        function updateUI() {
+            const authBtns = document.getElementById('auth-btns');
+            const userArea = document.getElementById('user-area');
+            if (currentUser) {
+                authBtns.style.display = 'none';
+                userArea.style.display = 'flex';
+                document.getElementById('nav-avatar').textContent = currentUser.avatar;
+                document.getElementById('nav-name').textContent = currentUser.name;
+                document.getElementById('profile-avatar').textContent = currentUser.avatar;
+                document.getElementById('profile-name').textContent = currentUser.name;
+                document.getElementById('profile-email').textContent = currentUser.email;
+            } else {
+                authBtns.style.display = 'flex';
+                userArea.style.display = 'none';
+                document.getElementById('profile-avatar').textContent = '?';
+                document.getElementById('profile-name').textContent = '未登录';
+                document.getElementById('profile-email').textContent = '请先登录';
+            }
+            document.getElementById('stat-learning').textContent = userLearning.length;
+            document.getElementById('stat-favorites').textContent = userFavorites.length;
+            const totalHours = userLearning.reduce((sum, id) => {
+                const c = courses.find(x => x.id === id);
+                return sum + (c ? parseInt(c.duration) : 0);
+            }, 0);
+            document.getElementById('stat-hours').textContent = totalHours;
+        }
+
+        function renderCategories() {
+            const el = document.getElementById('cat-filters');
+            el.innerHTML = categories.map(cat =>
+                `<button class="cat-btn ${cat === currentCategory ? 'active' : ''}" onclick="filterCategory('${cat}')">${cat}</button>`
+            ).join('');
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            renderCategories();
+            renderCourses();
+        }
+
+        function renderCourses() {
+            const grid = document.getElementById('courses-grid');
+            const keyword = document.getElementById('search-input').value.toLowerCase();
+            let filtered = courses;
+            if (currentCategory !== '全部') filtered = filtered.filter(c => c.category === currentCategory);
+            if (keyword) filtered = filtered.filter(c =>
+                c.title.toLowerCase().includes(keyword) ||
+                c.instructor.toLowerCase().includes(keyword) ||
+                c.category.toLowerCase().includes(keyword)
+            );
+
+            grid.innerHTML = filtered.map(c => {
+                const isFav = userFavorites.includes(c.id);
+                return `
+                <div class="course-card" onclick="openDetail(${c.id})">
+                    <div class="card-img">
+                        <img src="${c.image}" alt="${c.title}" onerror="this.style.display='none'">
+                        <span class="badge">${c.duration}</span>
+                        <button class="fav-btn ${isFav ? 'favorited' : ''}" onclick="event.stopPropagation();toggleFav(${c.id})" title="${isFav ? '取消收藏' : '收藏'}">
+                            ${isFav
+                                ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>'
+                                : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>'
+                            }
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-cat">${c.category}</div>
+                        <div class="card-title">${c.title}</div>
+                        <div class="card-instructor">${c.instructor} · ${c.title2}</div>
+                        <div class="card-meta">
+                            <span>${c.students}人学习</span>
+                            <span class="card-rating"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> ${c.rating}</span>
+                        </div>
+                        <div class="card-reviews">
+                            <svg viewBox="0 0 24 24" fill="#FFD700">
+                                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                            </svg>
+                            <span>${c.rating}分 · ${c.reviews || '128'}条评价</span>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleFav(id) {
+            if (!currentUser) { openAuth('login'); return; }
+            const idx = userFavorites.indexOf(id);
+            if (idx > -1) {
+                userFavorites.splice(idx, 1);
+                showToast('已取消收藏');
+            } else {
+                userFavorites.push(id);
+                showToast('已添加收藏');
+            }
+            saveUserData();
+            renderCourses();
+            updateUI();
+        }
+
+        function openDetail(id) {
+            const c = courses.find(x => x.id === id);
+            if (!c) return;
+            const isFav = userFavorites.includes(c.id);
+            const isLearning = userLearning.includes(c.id);
+            document.getElementById('detail-body').innerHTML = `
+                <div class="detail-video">
+                    <img src="${c.image}" alt="${c.title}" style="width:100%;height:100%;object-fit:cover;border-radius:var(--radius);" onerror="this.style.display='none'">
+                    <div class="play-btn"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+                </div>
+                <div class="detail-title">${c.title}</div>
+                <div class="detail-meta">
+                    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> ${c.instructor}</span>
+                    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> ${c.duration}</span>
+                    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> ${c.students}人学习</span>
+                    <span class="card-rating"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> ${c.rating}</span>
+                </div>
+                <div class="detail-reviews" style="margin-bottom:1rem;">
+                    <svg viewBox="0 0 24 24" fill="#FFD700" style="width:20px;height:20px;margin-right:0.5rem;">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                    <span style="font-size:1.125rem;font-weight:600;color:var(--warning);">${c.rating}分</span>
+                    <span style="color:var(--text-secondary);margin-left:0.5rem;">· ${c.reviews || '128'}条评价</span>
+                </div>
+                <div class="detail-desc">${c.desc}</div>
+                <div class="detail-highlights">
+                    <h3>课程亮点</h3>
+                    <ul>${c.highlights.map(h => `<li>${h}</li>`).join('')}</ul>
+                </div>
+                <div style="margin-bottom:1.5rem;">
+                    <h3 style="margin-bottom:0.75rem;">课程大纲</h3>
+                    ${c.chapters.map((ch, i) => `
+                        <div class="chapter-item">
+                            <div class="chapter-left">
+                                <span class="chapter-num">${i + 1}</span>
+                                <span class="chapter-title">${ch.title}</span>
+                            </div>
+                            <span class="chapter-duration">${ch.duration}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="detail-actions">
+                    <button class="btn btn-primary btn-lg" onclick="startLearning(${c.id})">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        ${isLearning ? '继续学习' : '开始学习'}
+                    </button>
+                    <button class="btn ${isFav ? 'btn-success' : 'btn-outline'} btn-lg" onclick="toggleFav(${c.id});openDetail(${c.id})">
+                        ${isFav
+                            ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> 已收藏'
+                            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> 收藏'
+                        }
+                    </button>
+                </div>
+            `;
+            document.getElementById('detail-overlay').classList.add('active');
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-overlay').classList.remove('active');
+        }
+
+        function startLearning(id) {
+            if (!currentUser) { openAuth('login'); return; }
+            if (!userLearning.includes(id)) {
+                userLearning.push(id);
+                saveUserData();
+                showToast('已开始学习！');
+                closeDetail();
+                showPage('profile');
+                switchTab('progress');
+            } else {
+                showToast('您已在学习该课程');
+                closeDetail();
+                showPage('profile');
+                switchTab('progress');
+            }
+            updateUI();
+        }
+
+        function showPage(page) {
+            if (page === 'profile' && !currentUser) { openAuth('login'); return; }
+            document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => {
+                if (a.textContent.includes(page === 'courses' ? '课程' : '个人中心')) a.classList.add('active');
+            });
+            if (page === 'profile') { switchTab('progress'); updateUI(); }
+            window.scrollTo(0, 0);
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => {
+                if (b.textContent.includes(tab === 'progress' ? '学习进度' : '我的收藏')) b.classList.add('active');
+            });
+            const content = document.getElementById('profile-content');
+            if (tab === 'progress') {
+                const learningCourses = userLearning.map(id => courses.find(c => c.id === id)).filter(Boolean);
+                if (learningCourses.length === 0) {
+                    content.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                            <p>还没有开始学习任何课程</p>
+                            <button class="btn btn-primary" onclick="showPage('courses')">去选课</button>
+                        </div>`;
+                } else {
+                    content.innerHTML = learningCourses.map((c, i) => {
+                        const progress = Math.min(25 * (i + 1), 100);
+                        return `
+                        <div class="progress-card" onclick="openDetail(${c.id})">
+                            <div class="progress-img"><img src="${c.image}" alt="${c.title}" onerror="this.style.display='none'"></div>
+                            <div class="progress-info">
+                                <h4>${c.title}</h4>
+                                <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${progress}%"></div></div>
+                                <div class="progress-text">已完成 ${progress}%</div>
+                            </div>
+                            <button class="btn btn-primary btn-sm">继续学习</button>
+                        </div>`;
+                    }).join('');
+                }
+            } else {
+                const favCourses = userFavorites.map(id => courses.find(c => c.id === id)).filter(Boolean);
+                if (favCourses.length === 0) {
+                    content.innerHTML = `
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                            <p>还没有收藏任何课程</p>
+                            <button class="btn btn-primary" onclick="showPage('courses')">去收藏</button>
+                        </div>`;
+                } else {
+                    content.innerHTML = favCourses.map(c => `
+                        <div class="fav-card" onclick="openDetail(${c.id})">
+                            <div class="fav-card-img"><img src="${c.image}" alt="${c.title}" onerror="this.style.display='none'"></div>
+                            <div class="fav-card-info">
+                                <h4>${c.title}</h4>
+                                <p>${c.instructor} · ${c.duration} · ${c.students}人学习</p>
+                            </div>
+                            <button class="btn btn-danger btn-sm" onclick="event.stopPropagation();toggleFav(${c.id});switchTab('favorites')">取消收藏</button>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        function openAuth(mode) {
+            authMode = mode;
+            const nameGroup = document.getElementById('name-group');
+            if (mode === 'register') {
+                document.getElementById('auth-title').textContent = '注册';
+                document.getElementById('auth-submit-btn').textContent = '注册';
+                nameGroup.style.display = 'block';
+                document.getElementById('auth-switch-text').textContent = '已有账号？';
+                document.getElementById('auth-switch-link').textContent = '立即登录';
+            } else {
+                document.getElementById('auth-title').textContent = '登录';
+                document.getElementById('auth-submit-btn').textContent = '登录';
+                nameGroup.style.display = 'none';
+                document.getElementById('auth-switch-text').textContent = '还没有账号？';
+                document.getElementById('auth-switch-link').textContent = '立即注册';
+            }
+            document.getElementById('auth-error').style.display = 'none';
+            document.getElementById('auth-overlay').classList.add('active');
+        }
+
+        function closeAuth() {
+            document.getElementById('auth-overlay').classList.remove('active');
+        }
+
+        function toggleAuthMode() {
+            openAuth(authMode === 'login' ? 'register' : 'login');
+        }
+
+        function handleAuth(e) {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const name = document.getElementById('auth-name').value.trim();
+            const errEl = document.getElementById('auth-error');
+
+            if (authMode === 'register') {
+                if (!name) { errEl.textContent = '请输入姓名'; errEl.style.display = 'block'; return; }
+                if (password.length < 6) { errEl.textContent = '密码至少6位'; errEl.style.display = 'block'; return; }
+                const users = JSON.parse(localStorage.getItem('ml_users') || '[]');
+                if (users.find(u => u.email === email)) { errEl.textContent = '该邮箱已注册'; errEl.style.display = 'block'; return; }
+                const newUser = { email, password, name, avatar: name.charAt(0).toUpperCase() };
+                users.push(newUser);
+                localStorage.setItem('ml_users', JSON.stringify(users));
+                currentUser = { email, name, avatar: newUser.avatar };
+                saveUserData();
+                closeAuth();
+                updateUI();
+                showToast('注册成功！');
+            } else {
+                if (password.length < 6) { errEl.textContent = '密码至少6位'; errEl.style.display = 'block'; return; }
+                const users = JSON.parse(localStorage.getItem('ml_users') || '[]');
+                const user = users.find(u => u.email === email && u.password === password);
+                if (!user) { errEl.textContent = '邮箱或密码错误'; errEl.style.display = 'block'; return; }
+                currentUser = { email: user.email, name: user.name, avatar: user.avatar };
+                saveUserData();
+                closeAuth();
+                updateUI();
+                showToast('登录成功！');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            userFavorites = [];
+            userLearning = [];
+            localStorage.removeItem('ml_user');
+            localStorage.removeItem('ml_favorites');
+            localStorage.removeItem('ml_learning');
+            updateUI();
+            showPage('courses');
+            showToast('已退出登录');
+        }
+
+        function changeAvatar() {
+            if (!currentUser) return;
+            const letter = prompt('请输入头像字母（单个字符）:', currentUser.avatar);
+            if (letter && letter.length === 1) {
+                currentUser.avatar = letter.toUpperCase();
+                saveUserData();
+                updateUI();
+            }
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show', 'success');
+            setTimeout(() => t.classList.remove('show', 'success'), 2000);
+        }
+
+        init();
+    </script>
+</body>
+</html>
